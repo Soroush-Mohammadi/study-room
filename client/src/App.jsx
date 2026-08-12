@@ -4,6 +4,7 @@ import AudioPlayer from "./components/AudioPlayer.jsx";
 import Transcript from "./components/Transcript.jsx";
 import { useAudioSync } from "./hooks/useAudioSync.js";
 import { transcribeAudio } from "./api.js";
+import WordList from "./components/WordList.jsx";
 
 // Sample data so the highlighting behavior is visible before any
 // real file is transcribed.
@@ -22,6 +23,7 @@ export default function App() {
   const [words, setWords] = useState(SAMPLE_WORDS);
   const [status, setStatus] = useState("idle"); // idle | uploading | transcribing | ready | error
   const [errorMessage, setErrorMessage] = useState("");
+  const [wordList, setWordList] = useState([])
   const currentFileRef = useRef(null);
 
   const { activeIndex, seekToWord } = useAudioSync(audioRef, words);
@@ -89,11 +91,16 @@ export default function App() {
 
       <AudioPlayer ref={audioRef} src={audioUrl} />
 
-      <Transcript
-        words={words}
-        activeIndex={activeIndex}
-        onWordClick={handleWordClick}
-      />
+      <div className="study-panel">
+        <Transcript
+          words={words}
+          activeIndex={activeIndex}
+          onWordClick={handleWordClick}
+        />
+
+        <WordList words={wordList} />
+      </div>
+
     </main>
   );
 }
