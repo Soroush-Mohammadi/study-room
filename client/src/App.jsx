@@ -70,13 +70,22 @@ export default function App() {
     }
   }, []);
 
-  const handleWordClick = useCallback(
-    (index) => {
-      seekToWord(index);
-    },
-    [seekToWord]
-  );
 
+  const handleWordClick = (word, index) => {
+    setWordList(prev => [...prev, word.text])
+  }
+
+
+  // disable this line
+
+
+  /*  const handleWordClick = useCallback(
+     (index) => {
+       seekToWord(index);
+     },
+     [seekToWord]
+   );
+  */
   return (
     <main className="app">
       {!toggleWordListMenu && (

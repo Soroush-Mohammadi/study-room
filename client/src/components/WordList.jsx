@@ -6,8 +6,8 @@ const WordList = ({ words }) => {
             </div>
             <ol>
 
-                {words.map((word) => (
-                    <li>
+                {words.map((word, index) => (
+                    <li key={index}>
                         <p>{word}</p>
                     </li>
                 ))}

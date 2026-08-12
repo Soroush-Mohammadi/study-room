@@ -17,7 +17,7 @@ export default function Transcript({ words, activeIndex, onWordClick }) {
             key={i}
             ref={isActive ? activeRef : null}
             className={`word${isActive ? " active" : ""}${isPast ? " past" : ""}`}
-            onClick={() => onWordClick(i)}
+            onClick={() => onWordClick(w, i)}
           >
             {w.text}{" "}
           </span>
