@@ -4,6 +4,7 @@ import AudioPlayer from "./components/AudioPlayer.jsx";
 import MobileMenu from "./components/MobileMenu.jsx";
 import Transcript from "./components/Transcript.jsx";
 import WordCount from "./components/WordCount.jsx";
+import WordListPage from "./components/WordListPage.jsx";
 import { useAudioSync } from "./hooks/useAudioSync.js";
 import { transcribeAudio } from "./api.js";
 import WordList from "./components/WordList.jsx";
@@ -78,36 +79,41 @@ export default function App() {
 
   return (
     <main className="app">
-      <div>
-        <h1>Word-Sync Transcript Player</h1>
-        <p className="subtitle">
-          Upload an audio file, transcribe it, and each word highlights as it's
-          spoken.
-        </p>
+      {!toggleWordListMenu && (
+        <div>
+          <h1>Word-Sync Transcript Player</h1>
+          <p className="subtitle">
+            Upload an audio file, transcribe it, and each word highlights as it's
+            spoken.
+          </p>
 
-        <UploadPanel
-          onFileSelected={handleFileSelected}
-          onTranscribe={handleTranscribe}
-          fileName={fileName}
-          status={status}
-          errorMessage={errorMessage}
-        />
-
-        <AudioPlayer ref={audioRef} src={audioUrl} />
-
-        <div className="study-panel">
-          <Transcript
-            words={words}
-            activeIndex={activeIndex}
-            onWordClick={handleWordClick}
+          <UploadPanel
+            onFileSelected={handleFileSelected}
+            onTranscribe={handleTranscribe}
+            fileName={fileName}
+            status={status}
+            errorMessage={errorMessage}
           />
 
-          {wordList.length > 0 && (
-            <WordList words={wordList} />
-          )}
-        </div>
-      </div>
+          <AudioPlayer ref={audioRef} src={audioUrl} />
 
+          <div className="study-panel">
+            <Transcript
+              words={words}
+              activeIndex={activeIndex}
+              onWordClick={handleWordClick}
+            />
+
+            {wordList.length > 0 && (
+              <WordList words={wordList} />
+            )}
+          </div>
+        </div>
+      )}
+
+      {toggleWordListMenu && (
+        <WordListPage words={wordList} toggleWordList={setToggleWordListMenu} />
+      )}
       <div>
         <MobileMenu
           words={wordList}
