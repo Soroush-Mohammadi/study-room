@@ -1,7 +1,9 @@
 import { useRef, useState, useCallback, useEffect } from "react";
 import UploadPanel from "./components/UploadPanel.jsx";
 import AudioPlayer from "./components/AudioPlayer.jsx";
+import MobileMenu from "./components/MobileMenu.jsx";
 import Transcript from "./components/Transcript.jsx";
+import WordCount from "./components/WordCount.jsx";
 import { useAudioSync } from "./hooks/useAudioSync.js";
 import { transcribeAudio } from "./api.js";
 import WordList from "./components/WordList.jsx";
@@ -24,6 +26,7 @@ export default function App() {
   const [status, setStatus] = useState("idle"); // idle | uploading | transcribing | ready | error
   const [errorMessage, setErrorMessage] = useState("");
   const [wordList, setWordList] = useState([])
+  const [toggleWordListMenu, setToggleWordListMenu] = useState(false)
   const currentFileRef = useRef(null);
 
   const { activeIndex, seekToWord } = useAudioSync(audioRef, words);
@@ -75,32 +78,45 @@ export default function App() {
 
   return (
     <main className="app">
-      <h1>Word-Sync Transcript Player</h1>
-      <p className="subtitle">
-        Upload an audio file, transcribe it, and each word highlights as it's
-        spoken.
-      </p>
+      <div>
+        <h1>Word-Sync Transcript Player</h1>
+        <p className="subtitle">
+          Upload an audio file, transcribe it, and each word highlights as it's
+          spoken.
+        </p>
 
-      <UploadPanel
-        onFileSelected={handleFileSelected}
-        onTranscribe={handleTranscribe}
-        fileName={fileName}
-        status={status}
-        errorMessage={errorMessage}
-      />
-
-      <AudioPlayer ref={audioRef} src={audioUrl} />
-
-      <div className="study-panel">
-        <Transcript
-          words={words}
-          activeIndex={activeIndex}
-          onWordClick={handleWordClick}
+        <UploadPanel
+          onFileSelected={handleFileSelected}
+          onTranscribe={handleTranscribe}
+          fileName={fileName}
+          status={status}
+          errorMessage={errorMessage}
         />
 
-        <WordList words={wordList} />
+        <AudioPlayer ref={audioRef} src={audioUrl} />
+
+        <div className="study-panel">
+          <Transcript
+            words={words}
+            activeIndex={activeIndex}
+            onWordClick={handleWordClick}
+          />
+
+          {wordList.length > 0 && (
+            <WordList words={wordList} />
+          )}
+        </div>
       </div>
 
+      <div>
+        <MobileMenu
+          words={wordList}
+          toggleWordList={setToggleWordListMenu}
+          toggleWordListMenu={toggleWordListMenu}>
+
+          <WordCount words={wordList} />
+        </MobileMenu>
+      </div>
     </main>
   );
 }
