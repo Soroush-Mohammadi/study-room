@@ -13,7 +13,7 @@ const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 const ALLOWED_MIME_PREFIXES = ["audio/", "video/"]; // video/ covers e.g. audio-only .mp4/.webm containers
 
 const upload = multer({
-  dest: path.join(__dirname, "..", "..", "uploads"),
+  dest: process.env.VERCEL ? "/tmp" : path.join(__dirname, "..", "..", "uploads"),
   limits: { fileSize: MAX_FILE_SIZE_BYTES },
   fileFilter: (req, file, cb) => {
     const ok = ALLOWED_MIME_PREFIXES.some((p) => file.mimetype.startsWith(p));
@@ -69,7 +69,7 @@ router.post("/transcribe", requireApiKey, (req, res) => {
 });
 
 function cleanup(filePath) {
-  fs.unlink(filePath, () => {}); // best-effort, ignore errors
+  fs.unlink(filePath, () => { }); // best-effort, ignore errors
 }
 
 module.exports = router;
