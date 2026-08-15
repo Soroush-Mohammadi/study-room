@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const rateLimit = require("express-rate-limit");
 const transcribeRouter = require("./routes/transcribe");
+const translateRouter = require("./routes/translate");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,7 +28,19 @@ const transcribeLimiter = rateLimit({
 });
 app.use("/api/transcribe", transcribeLimiter);
 
+// Translation is cheap per-call but can still be hit repeatedly by clicks —
+// give it its own, more generous limiter.
+const translateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many translation requests. Please try again later." },
+});
+app.use("/api/translate", translateLimiter);
+
 app.use("/api", transcribeRouter);
+app.use("/api", translateRouter);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
