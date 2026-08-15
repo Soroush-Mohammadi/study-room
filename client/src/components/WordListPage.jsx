@@ -8,7 +8,16 @@ const WordListPage = ({ words, toggleWordList }) => {
             </div>
             <ol className="wordList_page_list">
                 {words.map((word, i) => (
-                    <li key={i}>{word}</li>
+                    <li key={i} className="wordList_item">
+                        <span className="wordList_item_word">{word.text}</span>
+                        <span className="wordList_item_translation">
+                            {word.isLoading
+                                ? "…"
+                                : word.error
+                                    ? "—"
+                                    : word.translation}
+                        </span>
+                    </li>
                 ))}
             </ol>
         </div>

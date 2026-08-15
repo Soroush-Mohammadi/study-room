@@ -31,6 +31,10 @@ export default function App() {
   const [toggleWordListMenu, setToggleWordListMenu] = useState(false)
   const [targetLang, setTargetLang] = useState("fa");
   const currentFileRef = useRef(null);
+  // Tracks words already added (lowercased), independent of React's state
+  // batching, so we can reliably decide "is this new?" before calling
+  // fetchTranslation — see handleWordClick below for why this matters.
+  const addedWordsRef = useRef(new Set());
 
   const { activeIndex, seekToWord } = useAudioSync(audioRef, words);
 
@@ -101,25 +105,28 @@ export default function App() {
   // there (case-insensitive, trimmed) so the same word can't pile up
   // duplicate entries from repeated clicks. Kicks off its translation
   // immediately, shown as a loading state until it resolves.
+  //
+  // Note: "already added?" is checked against addedWordsRef (a plain Set),
+  // not by reading back from setWordList's updater — React doesn't
+  // guarantee that updater runs synchronously, so a flag set inside it
+  // and read right after can't be trusted (this was the earlier bug:
+  // it happened to work for the first word only, since React's fast
+  // path for an empty update queue runs the updater immediately).
   const handleWordClick = useCallback(
     (word) => {
       const cleaned = word.text.trim();
       if (!cleaned) return;
+      const key = cleaned.toLowerCase();
 
-      let isNew = false;
-      setWordList((prev) => {
-        const alreadyAdded = prev.some(
-          (existing) => existing.text.toLowerCase() === cleaned.toLowerCase()
-        );
-        if (alreadyAdded) return prev;
-        isNew = true;
-        return [
-          ...prev,
-          { text: cleaned, translation: "", isLoading: true, error: false },
-        ];
-      });
+      if (addedWordsRef.current.has(key)) return;
+      addedWordsRef.current.add(key);
 
-      if (isNew) fetchTranslation(cleaned, targetLang);
+      setWordList((prev) => [
+        ...prev,
+        { text: cleaned, translation: "", isLoading: true, error: false },
+      ]);
+
+      fetchTranslation(cleaned, targetLang);
     },
     [targetLang, fetchTranslation]
   );

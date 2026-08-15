@@ -1,13 +1,12 @@
-
+// src/routes/translate.js
 
 const express = require("express");
-const { translateText } = require("../services/libretranslate");
+const { translateText } = require("../services/mymemory");
 const translateCache = require("../translateCache");
-
 
 const router = express.Router();
 
-
+// Same optional shared-secret pattern used on /transcribe.
 function requireApiKey(req, res, next) {
     const expected = process.env.UPLOAD_API_KEY;
     if (!expected) return next();
@@ -19,7 +18,7 @@ function requireApiKey(req, res, next) {
 }
 
 router.post("/translate", requireApiKey, express.json(), async (req, res) => {
-    const { text, targetLang } = req.body || {};
+    const { text, targetLang, sourceLang } = req.body || {};
 
     if (!text || typeof text !== "string") {
         return res.status(400).json({ error: "'text' is required." });
@@ -34,7 +33,7 @@ router.post("/translate", requireApiKey, express.json(), async (req, res) => {
             return res.json({ translation: cached, cached: true });
         }
 
-        const translation = await translateText(text, targetLang);
+        const translation = await translateText(text, targetLang, sourceLang || "de");
         translateCache.set(text, targetLang, translation);
         res.json({ translation, cached: false });
     } catch (error) {

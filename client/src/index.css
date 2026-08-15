@@ -197,7 +197,7 @@ button:disabled {
 }
 
 .wordList_item_translation {
-  color: var(--muted);
+  color: var(--ink);
   direction: auto;
 }
 
