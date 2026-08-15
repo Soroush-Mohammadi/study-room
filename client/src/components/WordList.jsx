@@ -7,8 +7,15 @@ const WordList = ({ words }) => {
             <ol>
 
                 {words.map((word, index) => (
-                    <li key={index}>
-                        <p>{word}</p>
+                    <li key={index} className="wordList_item">
+                        <p className="wordList_item_word">{word.text}</p>
+                        <p className="wordList_item_translation">
+                            {word.isLoading
+                                ? "…"
+                                : word.error
+                                    ? "—"
+                                    : word.translation}
+                        </p>
                     </li>
                 ))}
             </ol>
