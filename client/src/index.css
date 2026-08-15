@@ -173,19 +173,55 @@ button:disabled {
 }
 
 .wordList {
-
   max-height: 500px;
   min-width: 200px;
   background: #fff;
   overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
 }
 
 .wordList_title {
   padding-left: 10px;
   border-bottom: 1px solid rgb(70, 70, 70);
 
+}
+
+.wordList_item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 10px;
+}
+
+.wordList_item_word {
+  font-weight: 600;
+}
+
+.wordList_item_translation {
+  color: var(--muted);
+  direction: auto;
+}
+
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
+.language-select label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.language-select select {
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  color: var(--ink);
 }
 
 
@@ -211,6 +247,10 @@ button:disabled {
   margin-right: 20px;
 }
 
+
+
+/* Hides the main app content (including the audio player) without
+   unmounting it, so opening the word-list overlay never resets playback. */
 .app-content.is-hidden {
   display: none;
 }
@@ -223,8 +263,6 @@ button:disabled {
   padding: 16px;
   overflow-y: auto;
 }
-
-
 
 .wordList_page .title {
   display: flex;
@@ -251,6 +289,9 @@ button:disabled {
 .wordList_page_list li {
   padding: 5px 0;
   border-bottom: 1px solid rgb(167, 161, 161);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 
