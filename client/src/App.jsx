@@ -95,37 +95,36 @@ export default function App() {
   */
   return (
     <main className="app">
-      {!toggleWordListMenu && (
-        <div>
-          <h1>Word-Sync Transcript Player</h1>
-          <p className="subtitle">
-            Upload an audio file, transcribe it, and each word highlights as it's
-            spoken.
-          </p>
 
-          <UploadPanel
-            onFileSelected={handleFileSelected}
-            onTranscribe={handleTranscribe}
-            fileName={fileName}
-            status={status}
-            errorMessage={errorMessage}
+      <div className={toggleWordListMenu ? "app-content is-hidden" : "app-content"}>
+        <h1>Word-Sync Transcript Player</h1>
+        <p className="subtitle">
+          Upload an audio file, transcribe it, and each word highlights as it's
+          spoken.
+        </p>
+
+        <UploadPanel
+          onFileSelected={handleFileSelected}
+          onTranscribe={handleTranscribe}
+          fileName={fileName}
+          status={status}
+          errorMessage={errorMessage}
+        />
+
+        <AudioPlayer ref={audioRef} src={audioUrl} />
+
+        <div className="study-panel">
+          <Transcript
+            words={words}
+            activeIndex={activeIndex}
+            onWordClick={handleWordClick}
           />
 
-          <AudioPlayer ref={audioRef} src={audioUrl} />
-
-          <div className="study-panel">
-            <Transcript
-              words={words}
-              activeIndex={activeIndex}
-              onWordClick={handleWordClick}
-            />
-
-            {wordList.length > 0 && (
-              <WordList words={wordList} />
-            )}
-          </div>
+          {wordList.length > 0 && (
+            <WordList words={wordList} />
+          )}
         </div>
-      )}
+      </div>
 
       {toggleWordListMenu && (
         <WordListPage words={wordList} toggleWordList={setToggleWordListMenu} />

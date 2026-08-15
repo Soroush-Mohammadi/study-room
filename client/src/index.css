@@ -208,6 +208,19 @@ button:disabled {
   margin-right: 20px;
 }
 
+.app-content.is-hidden {
+  display: none;
+}
+
+.wordList_page {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--paper, #fff);
+  padding: 16px;
+  overflow-y: auto;
+}
+
 
 
 .wordList_page .title {
