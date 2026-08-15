@@ -25,3 +25,23 @@ export async function transcribeAudio(file, onProgress) {
   });
   return res.data;
 }
+
+
+/**
+ * Translates a single word/phrase into targetLang.
+ * @param {string} text
+ * @param {string} targetLang - ISO 639-1 code, e.g. "fa", "en", "de"
+ * @returns {Promise<string>} translated text
+ */
+export async function translateWord(text, targetLang) {
+  const headers = {};
+  if (UPLOAD_API_KEY) headers["X-API-Key"] = UPLOAD_API_KEY;
+
+  const res = await axios.post(
+    `${API_URL}/translate`,
+    { text, targetLang },
+    { headers }
+  );
+  return res.data.translation;
+}
+
