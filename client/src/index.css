@@ -173,10 +173,13 @@ button:disabled {
 }
 
 .wordList {
+
   max-height: 500px;
   min-width: 200px;
   background: #fff;
   overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 
 .wordList_title {
