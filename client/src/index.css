@@ -179,11 +179,17 @@ button:disabled {
   overflow-y: auto;
 }
 
+.wordList ol {
+  padding: 10px;
+}
+
 .wordList_title {
   padding-left: 10px;
   border-bottom: 1px solid rgb(70, 70, 70);
 
 }
+
+
 
 .wordList_item {
   display: flex;
@@ -271,7 +277,13 @@ button:disabled {
 }
 
 .wordList_page .title span {
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
+  background-color: var(--muted);
+  border-radius: 100%;
+  padding: 4px 10px;
+  color: var(--paper);
 }
 
 .wordList_page_list {
@@ -282,6 +294,9 @@ button:disabled {
   gap: 4px;
   max-height: 80vh;
   overflow-y: auto;
+  border: 1px solid var(--line);
+  padding: 10px 15px;
+  border-radius: 10px;
 }
 
 
