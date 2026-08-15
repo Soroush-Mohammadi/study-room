@@ -71,10 +71,17 @@ export default function App() {
   }, []);
 
 
-  const handleWordClick = (word, index) => {
-    setWordList(prev => [...prev, word.text])
-  }
-
+  const handleWordClick = useCallback((word) => {
+    const cleaned = word.text.trim();
+    if (!cleaned) return;
+    setWordList((prev) => {
+      const alreadyAdded = prev.some(
+        (existing) => existing.toLowerCase() === cleaned.toLowerCase()
+      );
+      if (alreadyAdded) return prev;
+      return [...prev, cleaned];
+    });
+  }, []);
 
   // disable this line
 
