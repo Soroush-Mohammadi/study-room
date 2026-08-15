@@ -5,8 +5,9 @@ import MobileMenu from "./components/MobileMenu.jsx";
 import Transcript from "./components/Transcript.jsx";
 import WordCount from "./components/WordCount.jsx";
 import WordListPage from "./components/WordListPage.jsx";
+import LanguageSelect from "./components/LanguageSelect.jsx";
 import { useAudioSync } from "./hooks/useAudioSync.js";
-import { transcribeAudio } from "./api.js";
+import { transcribeAudio, translateWord } from "./api.js";
 import WordList from "./components/WordList.jsx";
 
 // Sample data so the highlighting behavior is visible before any
@@ -28,6 +29,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [wordList, setWordList] = useState([])
   const [toggleWordListMenu, setToggleWordListMenu] = useState(false)
+  const [targetLang, setTargetLang] = useState("fa");
   const currentFileRef = useRef(null);
 
   const { activeIndex, seekToWord } = useAudioSync(audioRef, words);
@@ -71,17 +73,69 @@ export default function App() {
   }, []);
 
 
-  const handleWordClick = useCallback((word) => {
-    const cleaned = word.text.trim();
-    if (!cleaned) return;
-    setWordList((prev) => {
-      const alreadyAdded = prev.some(
-        (existing) => existing.toLowerCase() === cleaned.toLowerCase()
+  // Fetches (or re-fetches) the translation for a word already in the
+  // list, matching by text so it works whether the word was just added
+  // or is being re-translated after a language change.
+  const fetchTranslation = useCallback(async (text, lang) => {
+    try {
+      const translation = await translateWord(text, lang);
+      setWordList((prev) =>
+        prev.map((entry) =>
+          entry.text.toLowerCase() === text.toLowerCase()
+            ? { ...entry, translation, isLoading: false, error: false }
+            : entry
+        )
       );
-      if (alreadyAdded) return prev;
-      return [...prev, cleaned];
-    });
+    } catch (err) {
+      setWordList((prev) =>
+        prev.map((entry) =>
+          entry.text.toLowerCase() === text.toLowerCase()
+            ? { ...entry, isLoading: false, error: true }
+            : entry
+        )
+      );
+    }
   }, []);
+
+  // Adds the clicked word to the vocab list, skipping it if it's already
+  // there (case-insensitive, trimmed) so the same word can't pile up
+  // duplicate entries from repeated clicks. Kicks off its translation
+  // immediately, shown as a loading state until it resolves.
+  const handleWordClick = useCallback(
+    (word) => {
+      const cleaned = word.text.trim();
+      if (!cleaned) return;
+
+      let isNew = false;
+      setWordList((prev) => {
+        const alreadyAdded = prev.some(
+          (existing) => existing.text.toLowerCase() === cleaned.toLowerCase()
+        );
+        if (alreadyAdded) return prev;
+        isNew = true;
+        return [
+          ...prev,
+          { text: cleaned, translation: "", isLoading: true, error: false },
+        ];
+      });
+
+      if (isNew) fetchTranslation(cleaned, targetLang);
+    },
+    [targetLang, fetchTranslation]
+  );
+
+  // When the target language changes, re-translate every word already
+  // in the list against the new language.
+  const handleLanguageChange = useCallback(
+    (lang) => {
+      setTargetLang(lang);
+      setWordList((prev) => {
+        prev.forEach((entry) => fetchTranslation(entry.text, lang));
+        return prev.map((entry) => ({ ...entry, isLoading: true, error: false }));
+      });
+    },
+    [fetchTranslation]
+  );
 
   // disable this line
 
@@ -95,7 +149,9 @@ export default function App() {
   */
   return (
     <main className="app">
-
+      {/* Always mounted so the <audio> element (and its playback position)
+          survives toggling the mobile word-list view. Only its visibility
+          changes, via CSS, instead of the whole subtree being unmounted. */}
       <div className={toggleWordListMenu ? "app-content is-hidden" : "app-content"}>
         <h1>Word-Sync Transcript Player</h1>
         <p className="subtitle">
@@ -112,6 +168,10 @@ export default function App() {
         />
 
         <AudioPlayer ref={audioRef} src={audioUrl} />
+
+        {wordList.length > 0 && (
+          <LanguageSelect value={targetLang} onChange={handleLanguageChange} />
+        )}
 
         <div className="study-panel">
           <Transcript
